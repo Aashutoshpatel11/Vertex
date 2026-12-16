@@ -6,7 +6,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { RunnableLambda, RunnableParallel, RunnableSequence } from "@langchain/core/runnables";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
-export const RAG = async({vectorStoreName, query, messages}) => {
+export const RAG = async({vectorStoreName, query, messages}:any) => {
 
     try {
         // MOdel
@@ -32,9 +32,9 @@ export const RAG = async({vectorStoreName, query, messages}) => {
             searchType: 'similarity',
         })
 
-        const docToString = (documents) => {
+        const docToString = (documents:any) => {
             let result = ""
-            documents.map( (doc) => {
+            documents.map( (doc:any) => {
                 result = result + doc.pageContent
             } )
             return result
@@ -68,7 +68,7 @@ export const RAG = async({vectorStoreName, query, messages}) => {
     
         const prompt = ChatPromptTemplate.fromMessages([
             systemMsg,
-            ...messages.map( (m) => [m.role, m.content] ),
+            ...messages.map( (m:any) => [m.role, m.content] ),
             ["human","Use the following context to answer the question: {context}\nQuestion: {question}"]
         ]);
 

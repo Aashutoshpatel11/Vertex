@@ -16,7 +16,7 @@ export const Embeddings = new GoogleGenerativeAIEmbeddings({
     model:"gemini-embedding-001"
 })
 
-export const RAGIndexing = async(storeName) => {
+export const RAGIndexing = async(storeName:any) => {
     // DATA Loading
     try {
         const loader = new PDFLoader(`uploads/${storeName}.pdf`)
