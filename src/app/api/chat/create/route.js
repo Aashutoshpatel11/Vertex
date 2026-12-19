@@ -8,19 +8,15 @@ import { connectDB } from "@/services/db.connect";
 let pathOfFile
 
 const saveFileToLocal = async (file, storeName) => {
-    await connectDB()
-    try {
-        const buffer = Buffer.from(await file.arrayBuffer());
-        const uploadDir = path.join(process.cwd(), "uploads");
-        await fs.mkdir(uploadDir, { recursive: true });
-        const filePath = path.join(uploadDir, storeName+'.pdf');
-        await fs.writeFile(filePath, buffer);
-        pathOfFile = filePath
-        
-    } catch (error) {
-        console.log("Save File to Local :: Error ::", error.message);
-    }
-}
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const uploadDir = path.join(os.tmpdir(), "uploads");
+    await fs.mkdir(uploadDir, { recursive: true });
+
+    const filePath = path.join(uploadDir, `${storeName}.pdf`);
+    await fs.writeFile(filePath, buffer);
+
+    return filePath;
+};
 
 export async function POST(req){
     try {
@@ -59,7 +55,7 @@ export async function POST(req){
             throw new Error("Chat Not Created")
         }
     
-        fs.rm(pathOfFile)
+        await fs.rm(pathOfFile);
     
         return NextResponse.json(
             {
