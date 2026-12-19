@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import path from "node:path";
 import fs from "node:fs/promises"
+import os from "os"
 import { RAGIndexing } from "@/services/RAGIndexing";
 import { Chat } from "@/models/chat.model";
 import { connectDB } from "@/services/db.connect";
@@ -8,15 +9,19 @@ import { connectDB } from "@/services/db.connect";
 let pathOfFile
 
 const saveFileToLocal = async (file, storeName) => {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const uploadDir = path.join(os.tmpdir(), "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
-
-    const filePath = path.join(uploadDir, `${storeName}.pdf`);
-    await fs.writeFile(filePath, buffer);
-
-    return filePath;
-};
+    await connectDB()
+    try {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const uploadDir = path.join(os.tmpdir(), "uploads");
+        await fs.mkdir(uploadDir, { recursive: true });
+        const filePath = path.join(uploadDir, storeName+'.pdf');
+        await fs.writeFile(filePath, buffer);
+        pathOfFile = filePath
+        
+    } catch (error) {
+        console.log("Save File to Local :: Error ::", error.message);
+    }
+}
 
 export async function POST(req){
     try {
@@ -55,7 +60,7 @@ export async function POST(req){
             throw new Error("Chat Not Created")
         }
     
-        await fs.rm(pathOfFile);
+        fs.rm(pathOfFile)
     
         return NextResponse.json(
             {
