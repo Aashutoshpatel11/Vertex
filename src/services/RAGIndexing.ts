@@ -3,6 +3,7 @@ import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
 import { GoogleGenerativeAIEmbeddings } from "@langchain/google-genai";
+import os from "os";
 
 const pinecone = new Pinecone({
     apiKey: process.env.PINECONE_API_KEY!,
@@ -21,7 +22,7 @@ export const Embeddings = new GoogleGenerativeAIEmbeddings({
 export const RAGIndexing = async (storeName: string) => {
     try {
         // 1. Data Loading
-        const loader = new PDFLoader(`uploads/${storeName}.pdf`);
+        const loader = new PDFLoader(`${os.tmpdir()}/uploads/${storeName}.pdf`);
         const loaded_raw_data = await loader.load();
 
         // 2. Text Splitting
